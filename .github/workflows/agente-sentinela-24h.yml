@@ -1,0 +1,39 @@
+name: Agente Sentinela 24h (Uptime & Downloads)
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: surubim-sentinela-24h
+  cancel-in-progress: true
+
+jobs:
+  sentinela:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Restaurar estado anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: .sentinela-state
+          key: sentinela-state-${{ github.run_id }}
+          restore-keys: |
+            sentinela-state-
+      - name: Executar Sentinela 24h
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STATE_FILE: .sentinela-state/state.json
+        run: node .github/scripts/sentinela-24h.js
+      - name: Salvar estado atual
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .sentinela-state
+          key: sentinela-state-${{ github.run_id }}
