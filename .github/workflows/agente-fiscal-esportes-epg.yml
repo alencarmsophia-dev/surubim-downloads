@@ -1,0 +1,21 @@
+name: Agente Fiscal de Esportes e EPG
+
+on:
+  schedule:
+    - cron: '0 13,21 * * *'
+  workflow_dispatch:
+
+jobs:
+  fiscal_esportes_epg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Auditar API Esportes e Guia EPG
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node .github/scripts/fiscal-esportes-epg.js

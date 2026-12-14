@@ -1,0 +1,28 @@
+name: Agente Cacador de Bugs E2E (Navegador Real)
+
+on:
+  schedule:
+    - cron: '0 12,0 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: surubim-e2e-bugs
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instalar playwright-core leve (usa Chrome do sistema)
+        run: npm install --no-save playwright-core
+      - name: Rodar varredura real de bugs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node .github/scripts/cacador-bugs-e2e.js
